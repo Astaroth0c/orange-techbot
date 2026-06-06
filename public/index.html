@@ -5,21 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Painel Admin - Orange</title>
   <style>
-    body { font-family: Arial, sans-serif; text-align: center; padding: 50px; }
-    #qr { margin: 30px auto; max-width: 300px; }
-    button { padding: 10px 20px; font-size: 16px; }
+    body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background-color: #f9f9f9; }
+    #qr { margin: 30px auto; max-width: 300px; border: 1px solid #ddd; border-radius: 8px; }
+    button {
+      padding: 10px 20px; font-size: 16px; cursor: pointer;
+      background-color: #ff6600; color: white; border: none; border-radius: 4px;
+      transition: background-color 0.2s;
+    }
+    button:hover { background-color: #e65c00; }
+    button:disabled { background-color: #ccc; cursor: not-allowed; }
   </style>
 </head>
 <body>
   <h1>Painel Admin - Orange Celulares e Informática</h1>
-  <button onclick="connect()">Conectar WhatsApp</button>
-  <div id="status"></div>
-  <img id="qr" style="display:none;" />
+  <button id="connectBtn" onclick="connect()" aria-label="Conectar ao WhatsApp">Conectar WhatsApp</button>
+  <div id="status" aria-live="polite"></div>
+  <img id="qr" style="display:none;" alt="QR Code para conexão" />
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
     const socket = io();
+    const btn = document.getElementById('connectBtn');
     function connect() {
+      btn.disabled = true;
+      btn.innerText = 'Conectando...';
       document.getElementById('status').innerHTML = 'Aguarde... Gerando QR Code...';
       socket.emit('connect-wa');
     }
@@ -27,9 +36,17 @@
       document.getElementById('qr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + qr;
       document.getElementById('qr').style.display = 'block';
       document.getElementById('status').innerHTML = 'Escaneie o QR Code com seu WhatsApp';
+      btn.innerText = 'Conectar WhatsApp';
+      btn.disabled = false;
     });
     socket.on('status', (msg) => {
       document.getElementById('status').innerHTML = '<b>' + msg + '</b>';
+      if (msg === 'Conectado ao WhatsApp!') {
+        btn.style.display = 'none';
+      } else {
+        btn.disabled = false;
+        btn.innerText = 'Conectar WhatsApp';
+      }
     });
   </script>
 </body>
