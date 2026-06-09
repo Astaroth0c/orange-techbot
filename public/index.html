@@ -13,13 +13,16 @@
 <body>
   <h1>Painel Admin - Orange Celulares e Informática</h1>
   <button onclick="connect()">Conectar WhatsApp</button>
-  <div id="status"></div>
-  <img id="qr" style="display:none;" />
+  <div id="status" aria-live="polite" role="status"></div>
+  <img id="qr" style="display:none;" alt="QR Code para conexão com WhatsApp" />
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
     const socket = io();
     function connect() {
+      const btn = document.querySelector('button');
+      btn.disabled = true;
+      btn.innerText = 'Conectando...';
       document.getElementById('status').innerHTML = 'Aguarde... Gerando QR Code...';
       socket.emit('connect-wa');
     }
@@ -29,6 +32,9 @@
       document.getElementById('status').innerHTML = 'Escaneie o QR Code com seu WhatsApp';
     });
     socket.on('status', (msg) => {
+      const btn = document.querySelector('button');
+      btn.disabled = false;
+      btn.innerText = 'Conectar WhatsApp';
       document.getElementById('status').innerHTML = '<b>' + msg + '</b>';
     });
   </script>
