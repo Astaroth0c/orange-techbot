@@ -5,31 +5,98 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Painel Admin - Orange</title>
   <style>
-    body { font-family: Arial, sans-serif; text-align: center; padding: 50px; }
-    #qr { margin: 30px auto; max-width: 300px; }
-    button { padding: 10px 20px; font-size: 16px; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f7f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+    }
+    h1 {
+      color: #ff6600;
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    button {
+      background-color: #ff6600;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+      width: 100%;
+    }
+    button:hover { background-color: #e65c00; }
+    button:active { transform: scale(0.98); }
+    button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+    #status {
+      margin-top: 1.5rem;
+      color: #555;
+      font-size: 0.95rem;
+    }
+    #qr {
+      margin: 1.5rem auto;
+      max-width: 100%;
+      border: 1px solid #eee;
+      border-radius: 8px;
+    }
   </style>
 </head>
 <body>
-  <h1>Painel Admin - Orange Celulares e Informática</h1>
-  <button onclick="connect()">Conectar WhatsApp</button>
-  <div id="status"></div>
-  <img id="qr" style="display:none;" />
+  <div class="card">
+    <h1>Painel Admin - Orange</h1>
+    <button id="connectBtn" onclick="connect()">Conectar WhatsApp</button>
+    <div id="status" role="status" aria-live="polite"></div>
+    <img id="qr" style="display:none;" alt="QR Code para conexão do WhatsApp" />
+  </div>
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
     const socket = io();
+    const connectBtn = document.getElementById('connectBtn');
+    const statusDiv = document.getElementById('status');
+    const qrImg = document.getElementById('qr');
+
     function connect() {
-      document.getElementById('status').innerHTML = 'Aguarde... Gerando QR Code...';
+      connectBtn.disabled = true;
+      connectBtn.innerText = 'Gerando QR Code...';
+      statusDiv.innerHTML = 'Aguarde...';
       socket.emit('connect-wa');
     }
+
     socket.on('qr', (qr) => {
-      document.getElementById('qr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + qr;
-      document.getElementById('qr').style.display = 'block';
-      document.getElementById('status').innerHTML = 'Escaneie o QR Code com seu WhatsApp';
+      qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + qr;
+      qrImg.style.display = 'block';
+      statusDiv.innerHTML = 'Escaneie o QR Code com seu WhatsApp';
+      connectBtn.style.display = 'none';
     });
+
     socket.on('status', (msg) => {
-      document.getElementById('status').innerHTML = '<b>' + msg + '</b>';
+      statusDiv.innerHTML = '<b>' + msg + '</b>';
+      if (msg.includes('Conectado')) {
+        connectBtn.style.display = 'none';
+        qrImg.style.display = 'none';
+      } else if (msg.toLowerCase().includes('erro') || msg.toLowerCase().includes('falhou')) {
+        connectBtn.disabled = false;
+        connectBtn.innerText = 'Tentar Novamente';
+      }
     });
   </script>
 </body>
