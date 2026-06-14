@@ -1,0 +1,3 @@
+## 2025-05-14 - Robust Admin Panel UX and Accessibility
+**Learning:** Adding immediate visual feedback (disabling buttons, changing labels) and accessibility markers (aria-live, alt text) significantly improves the perceived reliability and inclusiveness of the admin panel. Crucially, loading states must be guarded against intermediate status updates to prevent premature re-enabling of triggers.
+**Action:** Implement guarded loading states for connection buttons and use ARIA live regions for status updates in real-time interfaces. Avoid out-of-scope dependency upgrades to maintain project stability.
