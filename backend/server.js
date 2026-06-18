@@ -5,7 +5,21 @@ const { makeWASocket, useMultiFileAuthState, DisconnectReason } = require('@whis
 
 const app = express();
 const server = createServer(app);
-const io = new Server(server, { cors: { origin: "*" } });
+const io = new Server(server, {
+  cors: { origin: "*" },
+  transports: ['websocket']
+});
+
+// Minimal logger to silence verbose Baileys output and reduce CPU/IO overhead
+const logger = {
+  level: 'silent',
+  info: () => {},
+  debug: () => {},
+  error: () => {},
+  warn: () => {},
+  trace: () => {},
+  child: () => logger
+};
 
 app.use(express.static('public'));
 
@@ -20,6 +34,7 @@ async function startWhatsApp() {
   const { state, saveCreds } = await useMultiFileAuthState('./auth');
   const sock = makeWASocket({
     auth: state,
+    logger,
     printQRInTerminal: false,
     syncFullHistory: false,
     markOnlineOnConnect: true,
