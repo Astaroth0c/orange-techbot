@@ -18,7 +18,7 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
-    const socket = io();
+    const socket = io({ transports: ['websocket'] }); // Force WebSocket to reduce latency
     function connect() {
       document.getElementById('status').innerHTML = 'Aguarde... Gerando QR Code...';
       socket.emit('connect-wa');
